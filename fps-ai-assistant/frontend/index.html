@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPS AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            padding: 1.5rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.5rem;
+            margin: 0 auto 1rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-facts {
+            background-color: #dbeafe;
+        }
+
+        .icon-problems {
+            background-color: #fef3c7;
+        }
+
+        .icon-solutions {
+            background-color: #d1fae5;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-description {
+            color: #6b7280;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .tech-stack {
+            font-weight: 600;
+        }
+
+        .tech-nextjs {
+            color: #2563eb;
+        }
+
+        .tech-fastapi {
+            color: #059669;
+        }
+
+        .tech-ai {
+            color: #7c3aed;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="container">
+            <h1>FPS AI Assistant</h1>
+            <p class="subtitle">
+                AI-powered Facts, Problems, Solutions application for structured critical thinking and decision-making
+            </p>
+
+            <div class="buttons">
+                <a href="/app/dashboard" class="btn btn-primary">
+                    Get Started
+                </a>
+                <a href="/docs" class="btn btn-secondary">
+                    Documentation
+                </a>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon icon-facts">
+                        📋
+                    </div>
+                    <h3 class="feature-title">Facts</h3>
+                    <p class="feature-description">
+                        Gather and structure information with AI-powered analysis and categorization
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon icon-problems">
+                        🔍
+                    </div>
+                    <h3 class="feature-title">Problems</h3>
+                    <p class="feature-description">
+                        Identify root causes and formulate clear problem statements using AI analysis
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon icon-solutions">
+                        💡
+                    </div>
+                    <h3 class="feature-title">Solutions</h3>
+                    <p class="feature-description">
+                        Generate creative solutions and action plans with AI-powered ideation
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div>
+                    Built with{' '}
+                    <span class="tech-stack">
+                        <span class="tech-nextjs">Next.js</span>
+                        {' • '}
+                        <span class="tech-fastapi">FastAPI</span>
+                        {' • '}
+                        <span class="tech-ai">AI</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

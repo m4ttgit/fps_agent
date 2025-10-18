@@ -1,0 +1,194 @@
+# FPS AI Assistant - Backend Requirements
+# Optimized for performance, scalability, and async operations
+
+# =============================================================================
+# CORE FRAMEWORK
+# =============================================================================
+
+# FastAPI - Modern, fast web framework for building APIs
+fastapi==0.104.1
+
+# Uvicorn - ASGI server for production
+uvicorn[standard]==0.24.0
+
+# Pydantic - Data validation and settings management
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# =============================================================================
+# ASYNC & DATABASE
+# =============================================================================
+
+# SQLAlchemy 2.0 - Async ORM for database operations
+sqlalchemy[asyncio]==2.0.23
+
+# Alembic - Database migration tool
+alembic==1.12.1
+
+# AsyncPG - High-performance async PostgreSQL adapter
+asyncpg==0.29.0
+
+# Databases - Async database connection management
+databases[postgresql]==0.8.0
+
+# =============================================================================
+# AUTHENTICATION & SECURITY
+# =============================================================================
+
+# JWT handling for authentication
+python-jose[cryptography]==3.3.0
+
+# Password hashing
+bcrypt==4.0.1
+
+# HTTP requests for OAuth
+httpx==0.25.2
+
+# Cryptography for encryption
+cryptography==41.0.5
+
+# =============================================================================
+# AI & MACHINE LEARNING
+# =============================================================================
+
+# OpenRouter API client for AI providers
+openrouter==0.1.0
+
+# LangChain for AI workflow orchestration
+langchain==0.1.0
+langchain-openai==0.0.2
+langchain-anthropic==0.0.2
+langchain-google-genai==0.0.6
+
+# Vector storage for semantic search (optional)
+chromadb==0.4.18
+
+# =============================================================================
+# FILE PROCESSING
+# =============================================================================
+
+# Document processing libraries
+PyPDF2==3.0.1
+python-docx==1.1.0
+openpyxl==3.1.2
+pandas==2.1.3
+
+# Image processing
+Pillow==10.1.0
+
+# PDF generation
+reportlab==4.0.7
+
+# File upload handling
+python-multipart==0.0.6
+aiofiles==23.2.1
+
+# =============================================================================
+# CACHING & BACKGROUND JOBS
+# =============================================================================
+
+# Redis async client for caching
+redis[asyncio]==5.0.1
+
+# Celery for background task processing
+celery[redis]==5.3.4
+
+# =============================================================================
+# MONITORING & LOGGING
+# =============================================================================
+
+# Structured logging
+structlog==23.2.0
+
+# Application metrics and monitoring
+prometheus-client==0.19.0
+
+# Health checks
+healthcheck==1.3.3
+
+# =============================================================================
+# DEVELOPMENT & TESTING
+# =============================================================================
+
+# Environment variable management
+python-dotenv==1.0.0
+
+# API documentation
+mkdocs==1.5.3
+mkdocs-material==9.4.8
+
+# Code formatting and linting
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+mypy==1.7.1
+
+# Testing framework
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+httpx==0.25.2  # For testing FastAPI
+
+# API testing
+pytest-mock==3.12.0
+
+# =============================================================================
+# UTILITIES
+# =============================================================================
+
+# Date and time utilities
+python-dateutil==2.8.2
+
+# UUID generation
+uuid-utils==0.1.0
+
+# Progress bars for CLI operations
+tqdm==4.66.1
+
+# YAML processing
+PyYAML==6.0.1
+
+# JSON processing
+orjson==3.9.10  # Faster JSON serialization
+
+# =============================================================================
+# PRODUCTION OPTIMIZATIONS
+# =============================================================================
+
+# Gunicorn for production deployment
+gunicorn==21.2.0
+
+# Uvicorn workers for better performance
+uvicorn-worker==0.2.0
+
+# Sentry for error tracking (optional)
+sentry-sdk[fastapi]==1.38.0
+
+# =============================================================================
+# DEVELOPMENT DEPENDENCIES (only for development)
+# =============================================================================
+
+# Development server auto-reload
+watchfiles==0.21.0
+
+# API client for testing
+requests==2.31.0
+
+# Environment comparison tool
+pip-tools==7.3.0
+
+# =============================================================================
+# VERSION COMPATIBILITY NOTES
+# =============================================================================
+
+# All packages are tested for compatibility with:
+# - Python 3.11+
+# - FastAPI 0.104.1
+# - SQLAlchemy 2.0.23
+# - Pydantic 2.5.0
+
+# For production deployment, pin exact versions:
+# pip install -r requirements.txt --upgrade
+
+# For development, install with dev dependencies:
+# pip install -r requirements-dev.txt
