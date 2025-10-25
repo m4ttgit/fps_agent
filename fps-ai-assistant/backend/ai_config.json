@@ -1,0 +1,7 @@
+{
+  "text_model": "gemini-2.5-flash-lite",
+  "vision_model": "openrouter/andromeda-alpha",
+  "embedding_model": "text-embedding-004",
+  "updated_at": "2025-10-23T05:10:07.168208",
+  "updated_by": "admin"
+}

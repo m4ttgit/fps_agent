@@ -20,7 +20,7 @@ load_dotenv(dotenv_path=".env")
 from .core.config import settings
 from .core.database import engine
 from .core.cache import cache
-from .routers import auth_router, health_router, solutions_router, agents_router, tools_router
+from .routers import auth_router, health_router, solutions_router, agents_router, tools_router, documents_router, config_router, problems_router
 
 # Configure logging
 logging.basicConfig(
@@ -51,6 +51,12 @@ async def lifespan(app: FastAPI):
         async with engine.begin() as conn:
             await conn.run_sync(lambda sync_conn: sync_conn.execute(text("SELECT 1")))
         logger.info("Database connected successfully")
+
+        # Create tables if they don't exist
+        from app.models.base import Base
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Database tables created successfully")
 
         # Start background workers if needed
         # await start_background_workers()
@@ -152,10 +158,13 @@ api_prefix = "/api"
 app.include_router(auth_router, prefix=f"{api_prefix}/auth", tags=["authentication"])
 app.include_router(health_router, prefix=f"{api_prefix}/health", tags=["health"])
 app.include_router(solutions_router, prefix=f"{api_prefix}/solutions", tags=["solutions"])
+app.include_router(problems_router, prefix=f"{api_prefix}/problems", tags=["problems"])
 
 # Include new routers
 app.include_router(agents_router, prefix=f"{api_prefix}/agents", tags=["agents"])
 app.include_router(tools_router, prefix=f"{api_prefix}/tools", tags=["tools"])
+app.include_router(documents_router, prefix=f"{api_prefix}/documents", tags=["documents"])
+app.include_router(config_router, prefix=f"{api_prefix}/config", tags=["configuration"])
 
 # TODO: Add remaining routers as they are implemented
 # app.include_router(projects.router, prefix=f"{api_prefix}/projects", tags=["projects"])

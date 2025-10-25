@@ -4,11 +4,12 @@ Optimized for async operations and scalability
 """
 
 from sqlalchemy import Column, String, Boolean, DateTime
+from sqlalchemy.orm import relationship, Mapped
 from sqlalchemy.sql import func
-from typing import Optional
+from typing import Optional, List
 import uuid
 
-from ..core.database import Base, TimestampMixin
+from .base import Base, TimestampMixin
 
 class User(Base, TimestampMixin):
     """User model for authentication and user management"""
@@ -37,6 +38,9 @@ class User(Base, TimestampMixin):
     # Account status
     is_active: bool = Column(Boolean, default=True)
     is_superuser: bool = Column(Boolean, default=False)
+
+    # Relationships
+    agents = relationship("AIAgent", back_populates="creator")
 
     # Timestamps (inherited from TimestampMixin)
     # created_at: datetime

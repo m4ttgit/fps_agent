@@ -8,6 +8,9 @@ sys.path.append(os.path.join(os.path.dirname(__file__), 'app'))
 
 from core.database import engine, Base
 
+# Import all models to ensure they are registered with SQLAlchemy
+from app.models import User, AIAgent, AIProvider, AITool, AgentTool, Document, DocumentChunk, Fact, Project, Problem
+
 async def reset_db():
     """Reset database by dropping and recreating all tables"""
     print("Resetting database...")

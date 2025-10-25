@@ -13,3 +13,17 @@ export { Separator } from './separator'
 export { Toast, ToastTitle, ToastDescription, ToastClose, ToastViewport, ToastProvider } from './toast'
 export { Toaster } from './toaster'
 export { Tooltip } from './tooltip'
+export {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem
+} from './select'
+export type {
+  SelectProps,
+  SelectTriggerProps,
+  SelectValueProps,
+  SelectContentProps,
+  SelectItemProps
+} from './select'

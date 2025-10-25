@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { ArrowLeft, Edit, Trash2, Plus, FileText, Search, Lightbulb } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FactsStage, ProblemsStage } from '@/components/fps/__init__'
 import { SolutionsStage } from '@/components/fps/solutions-stage'
 import type { Fact, Constraint } from '@/components/fps/facts-stage'
@@ -22,33 +22,58 @@ export default function ProjectWorkspacePage() {
   const { getProjectById, updateProject, deleteProject } = useProjectStore()
   const project = getProjectById(projectId)
 
-  const [activeStage, setActiveStage] = useState<'facts' | 'problems' | 'solutions'>(project?.currentStage || 'facts')
+  // Initialize with consistent default state for SSR
+  const [activeStage, setActiveStage] = useState<'facts' | 'problems' | 'solutions'>('facts')
+  const [problems, setProblems] = useState<ProjectProblem[]>([])
+  const [isClient, setIsClient] = useState(false)
 
-  // Load problems from localStorage or project data
-  const loadProblemsFromStorage = (): ProjectProblem[] => {
-    try {
-      // First try to load from localStorage (draft data)
-      const savedDraft = localStorage.getItem(`fps_problems_draft_${projectId}`)
-      if (savedDraft) {
-        const draftData = JSON.parse(savedDraft)
-        if (draftData.problems && draftData.problems.length > 0) {
-          return draftData.problems
-        }
-      }
+  // Load problems from localStorage only on client side
+  useEffect(() => {
+    setIsClient(true)
 
-      // Fallback to project data if available
-      if (project?.problems && project.problems.length > 0) {
-        return project.problems
-      }
-
-      return []
-    } catch (error) {
-      console.error('Error loading problems:', error)
-      return project?.problems || []
+    // Set initial active stage from project or localStorage
+    if (project?.currentStage) {
+      setActiveStage(project.currentStage)
     }
-  }
 
-  const problems = loadProblemsFromStorage()
+    // Load problems from localStorage or project data
+    const loadProblemsFromStorage = (): ProjectProblem[] => {
+      try {
+        // First try to load from localStorage (draft data)
+        const savedDraft = localStorage.getItem(`fps_problems_draft_${projectId}`)
+        if (savedDraft) {
+          const draftData = JSON.parse(savedDraft)
+          if (draftData.problems && draftData.problems.length > 0) {
+            return draftData.problems
+          }
+        }
+
+        // Fallback to project data if available
+        if (project?.problems && project.problems.length > 0) {
+          return project.problems
+        }
+
+        return []
+      } catch (error) {
+        console.error('Error loading problems:', error)
+        return project?.problems || []
+      }
+    }
+
+    setProblems(loadProblemsFromStorage())
+  }, [projectId, project?.currentStage, project?.problems])
+
+  // Don't render until client-side hydration is complete
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading project...</p>
+        </div>
+      </div>
+    )
+  }
 
   if (!project) {
     return (
@@ -83,14 +108,16 @@ export default function ProjectWorkspacePage() {
 
   const getStageProgress = (stage: string) => {
     switch (stage) {
-      case 'facts': return project.progress.facts
-      case 'problems': return project.progress.problems
-      case 'solutions': return project.progress.solutions
+      case 'facts': return project.progress?.facts || 0
+      case 'problems': return project.progress?.problems || 0
+      case 'solutions': return project.progress?.solutions || 0
       default: return 0
     }
   }
 
-  const overallProgress = Math.round((project.progress.facts + project.progress.problems + project.progress.solutions) / 3)
+  const overallProgress = Math.round(
+    ((project.progress?.facts || 0) + (project.progress?.problems || 0) + (project.progress?.solutions || 0)) / 3
+  )
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -244,13 +271,13 @@ export default function ProjectWorkspacePage() {
 
                 <div>
                   <p className="text-sm font-medium text-gray-700">Current Stage</p>
-                  <p className="text-sm text-gray-900 capitalize">{project.currentStage}</p>
+                  <p className="text-sm text-gray-900 capitalize">{project.currentStage || 'facts'}</p>
                 </div>
 
                 <div>
                   <p className="text-sm font-medium text-gray-700">Tags</p>
                   <div className="flex flex-wrap gap-1 mt-1">
-                    {project.tags.map((tag) => (
+                    {(project.tags || []).map((tag) => (
                       <Badge key={tag} variant="outline" className="text-xs">
                         {tag}
                       </Badge>

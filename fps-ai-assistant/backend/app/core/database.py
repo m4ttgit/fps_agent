@@ -34,11 +34,11 @@ class TimestampMixin:
 # UUID mixin for primary keys
 class UUIDMixin:
     """Mixin for UUID primary key columns"""
-    from sqlalchemy.dialects.postgresql import UUID
+    from sqlalchemy import String
     import uuid
 
     id: Mapped[str] = mapped_column(
-        UUID(as_uuid=True),
+        String(36),
         primary_key=True,
         default=lambda: str(uuid.uuid4()),
         index=True
@@ -257,7 +257,7 @@ async def init_db():
     """Initialize database with tables and seed data"""
     try:
         # Import all models to ensure they are registered
-        from ..models import user, ai_agent, ai_provider, ai_tool
+        from ..models import User, AIAgent, AIProvider, AITool, AgentTool, Document, DocumentChunk, Fact, Project, Problem
 
         # Create all tables
         async with engine.begin() as conn:

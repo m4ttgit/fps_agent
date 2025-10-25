@@ -7,7 +7,7 @@ from ..services.agent_service import AgentService
 
 agent_service = AgentService()
 
-router = APIRouter(prefix="/agents", tags=["agents"])
+router = APIRouter(tags=["agents"])
 
 @router.get("/", response_model=List[agent_schemas.AIAgent])
 async def list_agents(db: AsyncSession = Depends(get_db)):

@@ -51,8 +51,8 @@ cryptography==41.0.5
 # AI & MACHINE LEARNING
 # =============================================================================
 
-# OpenRouter API client for AI providers
-openrouter==0.1.0
+# OpenRouter API client for AI providers (using httpx directly)
+# openrouter==0.1.0  # Package not found, using direct API calls
 
 # LangChain for AI workflow orchestration
 langchain==0.1.0

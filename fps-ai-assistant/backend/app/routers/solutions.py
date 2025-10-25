@@ -136,22 +136,30 @@ MOCK_SOLUTIONS = [
 ]
 
 @router.post("/generate", response_model=SolutionResponse)
-async def generate_solutions(request: GenerateSolutionsRequest):
-    """Generate AI-powered solutions based on identified problems"""
+async def generate_solutions(project_id: str):
+    """Generate AI-powered solutions based on all identified problems for a project"""
     try:
-        if not request.problems:
-            raise HTTPException(status_code=400, detail="No problems provided")
+        # Fetch all problems for the project
+        # In a real implementation, this would fetch from database
+        problems = [
+            {"id": "prob_001", "title": "Reduce customer churn", "description": "Customers are leaving at an increasing rate."},
+            {"id": "prob_002", "title": "Improve customer satisfaction", "description": "Customer satisfaction scores are low."},
+            {"id": "prob_003", "title": "Increase revenue", "description": "Revenue growth is stagnating."}
+        ]  # Replace with actual database retrieval
 
-        # Use real AI service to generate solutions
-        result = await ai_service.generate_solutions(
-            problems=request.problems,
-            category=request.category
+        if not problems:
+            raise HTTPException(status_code=400, detail="No problems found for this project")
+
+        # Use real AI service to generate a comprehensive solution
+        result = await ai_service.generate_comprehensive_solution(
+            problems=problems,
+            project_id=project_id
         )
 
         if result["success"]:
             # Ensure project ID is set correctly
-            result["data"]["projectId"] = request.projectId
-            return SolutionResponse(**result)
+            result["data"]["projectId"] = project_id
+            return SolutionResponse(success=result["success"], data=Solution(**result["data"]), message=result["message"])
         else:
             raise HTTPException(status_code=500, detail=result.get("message", "AI service error"))
 
@@ -189,7 +197,7 @@ async def get_solutions(project_id: str):
             if solution["projectId"] == project_id
         ]
 
-        return project_solutions
+        return [Solution(**sol) for sol in project_solutions]
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching solutions: {str(e)}")

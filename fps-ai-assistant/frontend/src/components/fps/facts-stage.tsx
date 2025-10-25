@@ -145,6 +145,21 @@ export function FactsStage({ projectId, onComplete, className = '' }: FactsStage
     setConstraints(prev => prev.filter(con => con.id !== constraintId))
   }
 
+  // Handle removing a document
+  const handleRemoveDocument = (documentId: string) => {
+    const documentToRemove = documents.find(doc => doc.id === documentId)
+    if (!documentToRemove) return
+
+    // Remove the document
+    setDocuments(prev => prev.filter(doc => doc.id !== documentId))
+
+    // Remove any facts that were extracted from this document
+    if (documentToRemove.extractedFacts) {
+      const extractedFactIds = documentToRemove.extractedFacts.map(fact => fact.id)
+      setFacts(prev => prev.filter(fact => !extractedFactIds.includes(fact.id)))
+    }
+  }
+
   // Handle continue to next stage
   const handleContinue = () => {
     if (onComplete) {
@@ -153,7 +168,7 @@ export function FactsStage({ projectId, onComplete, className = '' }: FactsStage
   }
 
   // File upload handlers
-  const processFiles = useCallback((files: FileList) => {
+  const processFiles = useCallback(async (files: FileList) => {
     const newDocuments: DocumentUpload[] = Array.from(files).map((file, index) => ({
       id: `doc_${Date.now()}_${index}`,
       filename: file.name,
@@ -165,41 +180,148 @@ export function FactsStage({ projectId, onComplete, className = '' }: FactsStage
 
     setDocuments(prev => [...prev, ...newDocuments])
 
-    // Simulate file processing
-    newDocuments.forEach((doc, index) => {
-      setTimeout(() => {
+    // Process each file with real API
+    for (let i = 0; i < newDocuments.length; i++) {
+      const doc = newDocuments[i]
+      const file = files[i]
+      if (file && doc) {
+        try {
+          await uploadDocumentToAPI(doc, file)
+        } catch (error: any) {
+          console.error(`Failed to upload ${doc.filename}:`, error)
+          setDocuments(prev => prev.map(d =>
+            d.id === doc.id
+              ? { ...d, status: 'failed' as const, error: error?.message || 'Upload failed' }
+              : d
+          ))
+        }
+      }
+    }
+  }, [])
+
+  // Upload document to backend API
+  const uploadDocumentToAPI = async (document: DocumentUpload, file: File) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('projectId', projectId)
+
+    try {
+      const response = await fetch('/api/documents/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`)
+      }
+
+      const result = await response.json()
+
+      // Update document with real ID from backend
+      setDocuments(prev => prev.map(d =>
+        d.id === document.id
+          ? {
+              ...d,
+              id: result.document_id,
+              status: 'processing' as const
+            }
+          : d
+      ))
+
+      // Start polling for status updates
+      pollDocumentStatus(result.document_id)
+
+    } catch (error) {
+      throw error
+    }
+  }
+
+  // Poll for document processing status
+  const pollDocumentStatus = useCallback(async (documentId: string) => {
+    const pollInterval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/documents/${documentId}/status`)
+        if (!response.ok) {
+          throw new Error(`Status check failed: ${response.statusText}`)
+        }
+
+        const status = await response.json()
+
         setDocuments(prev => prev.map(d =>
-          d.id === doc.id
-            ? { ...d, status: 'processing' as const }
+          d.id === documentId
+            ? {
+                ...d,
+                status: status.status as DocumentUpload['status'],
+                error: status.error
+              }
             : d
         ))
 
-        setTimeout(() => {
-          const extractedFact: Fact = {
-            id: `fact_${doc.id}`,
-            content: `Extracted fact from ${doc.filename}: Sample extracted information based on document content.`,
-            category: { id: 'other', name: 'Other', description: '', color: 'gray' },
-            source: doc.filename,
-            verified: false,
-            confidence: 0.7
-          }
+        // If processing completed, load extracted facts
+        if (status.status === 'completed') {
+          clearInterval(pollInterval)
+          await loadExtractedFacts(documentId)
+        } else if (status.status === 'failed') {
+          clearInterval(pollInterval)
+        }
 
-          setDocuments(prev => prev.map(d =>
-            d.id === doc.id
-              ? {
-                  ...d,
-                  status: 'completed' as const,
-                  extractedFacts: [extractedFact]
-                }
-              : d
-          ))
+      } catch (error) {
+        console.error(`Status poll failed for ${documentId}:`, error)
+        clearInterval(pollInterval)
+      }
+    }, 2000) // Poll every 2 seconds
 
-          // Add extracted fact to main facts list
-          setFacts(prev => [...prev, extractedFact])
-        }, 2000)
-      }, index * 500)
-    })
+    // Clear interval after 5 minutes to prevent infinite polling
+    setTimeout(() => clearInterval(pollInterval), 300000)
   }, [])
+
+  // Load extracted facts from backend
+  const loadExtractedFacts = async (documentId: string) => {
+    try {
+      const response = await fetch(`/api/documents/${documentId}`)
+      if (!response.ok) {
+        throw new Error(`Failed to load facts: ${response.statusText}`)
+      }
+
+      const documentData = await response.json()
+
+      // Convert backend facts to frontend format
+      if (documentData.facts && documentData.facts.length > 0) {
+        const extractedFacts: Fact[] = documentData.facts.map((fact: any) => ({
+          id: fact.id,
+          content: fact.content,
+          category: {
+            id: fact.category,
+            name: fact.category.charAt(0).toUpperCase() + fact.category.slice(1),
+            description: '',
+            color: getCategoryColor(fact.category)
+          },
+          source: documentData.filename,
+          verified: fact.verified !== 'unverified',
+          confidence: fact.confidence_score,
+          metadata: fact.metadata
+        }))
+
+        setFacts(prev => [...prev, ...extractedFacts])
+      }
+
+    } catch (error) {
+      console.error(`Failed to load facts for ${documentId}:`, error)
+    }
+  }
+
+  // Get category color based on category name
+  const getCategoryColor = (category: string): string => {
+    const colorMap: Record<string, string> = {
+      'financial': 'blue',
+      'operational': 'green',
+      'market': 'purple',
+      'personnel': 'orange',
+      'technical': 'red',
+      'other': 'gray'
+    }
+    return colorMap[category] || 'gray'
+  }
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files
@@ -327,24 +449,54 @@ export function FactsStage({ projectId, onComplete, className = '' }: FactsStage
             <div className="space-y-3">
               {documents.map(doc => (
                 <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-3 flex-1">
                     <div className={`w-3 h-3 rounded-full ${
                       doc.status === 'completed' ? 'bg-green-400' :
                       doc.status === 'processing' ? 'bg-yellow-400 animate-pulse' :
                       doc.status === 'failed' ? 'bg-red-400' : 'bg-blue-400'
                     }`} />
-                    <div>
+                    <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">{doc.filename}</p>
-                      <p className="text-xs text-gray-500">
-                        {(doc.fileSize / 1024).toFixed(1)} KB • {doc.status}
-                      </p>
+                      <div className="flex items-center space-x-2">
+                        <p className="text-xs text-gray-500">
+                          {(doc.fileSize / 1024).toFixed(1)} KB • {doc.status}
+                        </p>
+                        {doc.status === 'completed' && (
+                          <span className="text-xs text-green-600 font-medium">
+                            • Facts extracted
+                          </span>
+                        )}
+                        {doc.error && (
+                          <span className="text-xs text-red-600 font-medium">
+                            • Error: {doc.error}
+                          </span>
+                        )}
+                      </div>
+                      {/* Real-time processing progress */}
+                      {doc.status === 'processing' && (
+                        <div className="mt-2">
+                          <div className="flex items-center space-x-2 text-xs text-gray-600 mb-1">
+                            <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                            <span>Processing document...</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-1.5">
+                            <div className="bg-blue-600 h-1.5 rounded-full animate-pulse" style={{ width: '60%' }}></div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                  {doc.status === 'completed' && doc.extractedFacts && (
-                    <span className="text-xs text-green-600 font-medium">
-                      {doc.extractedFacts.length} facts extracted
-                    </span>
-                  )}
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleRemoveDocument(doc.id)}
+                      className="text-gray-400 hover:text-red-600"
+                      title="Remove document"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

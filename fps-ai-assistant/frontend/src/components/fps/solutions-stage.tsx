@@ -4,6 +4,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Solution,
   FeasibilityScore,
@@ -11,9 +12,9 @@ import {
   EffortScore,
   Risk,
   ActionItem,
-  GenerateSolutionsRequest
+  solutionsAPI
 } from '@/lib/api/solutions'
-import { solutionsAPI } from '@/lib/api/solutions'
+
 
 // Solutions Stage Main Component
 export interface SolutionsStageProps {
@@ -24,6 +25,8 @@ export interface SolutionsStageProps {
 }
 
 export function SolutionsStage({ projectId, problems, onComplete, className = '' }: SolutionsStageProps) {
+  const router = useRouter()
+
   // State for solutions
   const [solutions, setSolutions] = useState<Solution[]>([])
   const [loading, setLoading] = useState(false)
@@ -33,11 +36,14 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
   const [showCustomForm, setShowCustomForm] = useState(false)
   const [customTitle, setCustomTitle] = useState('')
   const [customDescription, setCustomDescription] = useState('')
-  const [customCategory, setCustomCategory] = useState('technology')
 
-  // State for AI generation
-  const [selectedProblem, setSelectedProblem] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  // Mock function for batch generation
+  const handleMockBatchGeneration = async () => {
+    setGenerating(true);
+    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
+    setGenerating(false);
+    alert('Mock comprehensive solution generated!');
+  }
 
   // Generate unique ID
   const generateId = () => Math.random().toString(36).substr(2, 9)
@@ -60,33 +66,6 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
     }
   }
 
-  // Handle generating AI solutions
-  const handleGenerateSolutions = async () => {
-    if (!selectedProblem) {
-      alert('Please select a problem to solve')
-      return
-    }
-
-    try {
-      setGenerating(true)
-
-      const request: GenerateSolutionsRequest = {
-        projectId,
-        problems: [selectedProblem],
-        category: selectedCategory || undefined
-      }
-
-      const newSolution = await solutionsAPI.generateSolutions(request)
-      setSolutions(prev => [...prev, newSolution])
-
-    } catch (error) {
-      console.error('Error generating solutions:', error)
-      alert('Failed to generate solutions. Please try again.')
-    } finally {
-      setGenerating(false)
-    }
-  }
-
   // Handle adding custom solution
   const handleAddCustomSolution = async () => {
     if (!customTitle.trim() || !customDescription.trim()) {
@@ -98,25 +77,25 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
       const newSolution: Omit<Solution, 'id' | 'createdAt' | 'updatedAt'> = {
         title: customTitle.trim(),
         description: customDescription.trim(),
-        category: customCategory,
+        category: 'comprehensive',
         feasibility: {
           technical: 7,
           financial: 7,
           operational: 7,
           overall: 7,
-          reasoning: 'Custom solution - feasibility to be evaluated'
+          reasoning: 'Custom comprehensive solution - feasibility to be evaluated'
         },
         impact: {
           shortTerm: 5,
           longTerm: 7,
-          scope: 'team',
+          scope: 'organization',
           metrics: ['To be defined']
         },
         effort: {
-          time: 4,
-          resources: 2,
-          cost: 5000,
-          complexity: 'medium'
+          time: 8,
+          resources: 3,
+          cost: 15000,
+          complexity: 'high'
         },
         risks: [],
         actionPlan: [],
@@ -130,7 +109,6 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
       // Clear form
       setCustomTitle('')
       setCustomDescription('')
-      setCustomCategory('technology')
       setShowCustomForm(false)
 
     } catch (error) {
@@ -139,11 +117,13 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
     }
   }
 
-  // Handle continue to next stage
+  // Handle continue to implementation
   const handleContinue = () => {
     if (onComplete) {
       onComplete(solutions)
     }
+    // Navigate to proposal page
+    router.push(`/dashboard/project/${projectId}/proposal`)
   }
 
   // Save draft functionality
@@ -177,101 +157,76 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
     <div className={`solutions-stage ${className}`}>
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Solution Development</h2>
-        <p className="text-gray-600">Generate and evaluate solutions for your identified problems</p>
+        <p className="text-gray-600">Generate comprehensive solutions based on all identified problems</p>
       </div>
 
       {/* Solution Ideation Section */}
       <div className="mb-8">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Solution Ideation</h3>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-6">
           {/* AI Solution Generator */}
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Select Problem to Solve</label>
-              <select
-                value={selectedProblem}
-                onChange={(e) => setSelectedProblem(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              >
-                <option value="">Choose a problem...</option>
-                {problems.map((problem, index) => (
-                  <option key={index} value={problem.title}>
-                    {problem.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             <button
-              onClick={handleGenerateSolutions}
-              disabled={generating || !selectedProblem}
+              onClick={handleMockBatchGeneration}
+              disabled={generating}
               className="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 disabled:bg-gray-300"
             >
-              {generating ? 'Generating...' : 'Generate AI Solutions'}
+              {generating ? 'Generating Comprehensive Solution...' : 'Generate Comprehensive AI Solution'}
             </button>
-
-            {/* Solution Categories */}
-            <div className="space-y-3">
-              <h4 className="font-medium text-gray-900">Solution Categories</h4>
-
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { id: 'people', name: 'People', icon: 'Users', description: 'Hiring, training, team structure' },
-                  { id: 'process', name: 'Process', icon: 'Workflow', description: 'Workflow, procedures, automation' },
-                  { id: 'technology', name: 'Technology', icon: 'Tools', description: 'Tools, systems, platforms' },
-                  { id: 'strategy', name: 'Strategy', icon: 'Strategy', description: 'Business model, market approach' }
-                ].map(category => (
-                  <button
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`p-3 border rounded-lg hover:bg-gray-50 text-left transition-colors ${
-                      selectedCategory === category.id
-                        ? 'border-green-500 bg-green-50'
-                        : 'border-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center space-x-2 mb-2">
-                      <span className="text-sm font-medium text-gray-600">[{category.icon}]</span>
-                      <span className="font-medium text-sm">{category.name}</span>
-                    </div>
-                    <p className="text-xs text-gray-600">{category.description}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
-          {/* Generated Solutions */}
+          {/* Comprehensive Solution Display */}
           <div className="space-y-3">
-            <h4 className="font-medium text-gray-900">Generated Solutions ({solutions.length})</h4>
+            <h4 className="font-medium text-gray-900">Comprehensive Solution Plan</h4>
 
             <div className="space-y-3 max-h-96 overflow-y-auto">
               {solutions.length === 0 ? (
-                <p className="text-gray-500 text-sm">No solutions generated yet.</p>
+                <p className="text-gray-500 text-sm">No comprehensive solution generated yet. Click the button above to generate a detailed actionable plan.</p>
               ) : (
                 solutions.map(solution => (
                   <div key={solution.id} className="p-4 border border-green-200 bg-green-50 rounded-lg">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1">
-                        <h5 className="font-medium text-green-900 mb-1">{solution.title}</h5>
-                        <p className="text-sm text-green-700 mb-2">{solution.description}</p>
-                        <div className="flex items-center space-x-2">
-                          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded capitalize">
-                            {solution.category}
-                          </span>
-                          <span className={`px-2 py-1 text-xs rounded ${
-                            solution.status === 'proposed'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-green-100 text-green-800'
-                          }`}>
-                            {solution.status}
-                          </span>
-                        </div>
+                    <div className="mb-3">
+                      <h5 className="font-medium text-green-900 mb-1">{solution.title}</h5>
+                      <p className="text-sm text-green-700 mb-2">{solution.description}</p>
+                      <div className="flex items-center space-x-2">
+                        <span className={`px-2 py-1 text-xs rounded ${
+                          solution.status === 'proposed'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-green-100 text-green-800'
+                        }`}>
+                          {solution.status}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 text-xs">
+                    {/* Detailed Action Plan */}
+                    <div className="space-y-3">
+                      <h6 className="font-medium text-gray-900 text-sm">Detailed Action Plan:</h6>
+                      {solution.actionPlan && solution.actionPlan.length > 0 ? (
+                        <div className="space-y-2">
+                          {solution.actionPlan.map((action, index) => (
+                            <div key={action.id || index} className="p-3 bg-white border border-gray-200 rounded-md">
+                              <div className="flex items-start justify-between mb-2">
+                                <span className="font-medium text-sm text-gray-900">Step {index + 1}: {action.description}</span>
+                                <span className="text-xs text-gray-600">{action.estimatedHours}h</span>
+                              </div>
+                              {action.assignee && (
+                                <p className="text-xs text-gray-600">Assignee: {action.assignee}</p>
+                              )}
+                              {action.dependencies && action.dependencies.length > 0 && (
+                                <p className="text-xs text-gray-600">Dependencies: {action.dependencies.join(', ')}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-600">No detailed action plan available.</p>
+                      )}
+                    </div>
+
+                    {/* Risks and Feasibility */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs">
                       <div>
                         <span className="text-gray-600">Feasibility:</span>
                         <div className="flex items-center space-x-1 mt-1">
@@ -313,6 +268,22 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
                         </div>
                       </div>
                     </div>
+
+                    {/* Risks */}
+                    {solution.risks && solution.risks.length > 0 && (
+                      <div className="mt-3">
+                        <h6 className="font-medium text-gray-900 text-sm mb-2">Potential Risks:</h6>
+                        <div className="space-y-1">
+                          {solution.risks.map((risk, index) => (
+                            <div key={risk.id || index} className="text-xs text-gray-600">
+                              <span className="font-medium">{risk.description}</span>
+                              <span className="ml-2">({risk.probability} probability, {risk.impact} impact)</span>
+                              <p className="text-xs text-gray-500 ml-2">Mitigation: {risk.mitigation}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
@@ -357,21 +328,6 @@ export function SolutionsStage({ projectId, problems, onComplete, className = ''
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                <select
-                  value={customCategory}
-                  onChange={(e) => setCustomCategory(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500"
-                >
-                  <option value="people">People</option>
-                  <option value="process">Process</option>
-                  <option value="technology">Technology</option>
-                  <option value="strategy">Strategy</option>
-                </select>
-              </div>
-            </div>
 
             <button
               onClick={handleAddCustomSolution}

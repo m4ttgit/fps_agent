@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { DashboardLayout } from '@/components/layout/dashboard-layout'
 import { Dashboard } from '@/components/fps/dashboard'
 import { CreateProjectDialog } from '@/components/fps/create-project-dialog'
 import { useProjectStore } from '@/lib/stores/project-store'
@@ -10,6 +11,7 @@ import type { Project } from '@/lib/stores/project-store'
 export default function DashboardPage() {
   const router = useRouter()
   const [showCreateDialog, setShowCreateDialog] = useState(false)
+  const [isHydrated, setIsHydrated] = useState(false)
 
   const {
     projects,
@@ -18,6 +20,11 @@ export default function DashboardPage() {
     getAverageCompletion,
     deleteProject
   } = useProjectStore()
+
+  // Handle hydration to prevent server/client mismatch
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
 
   const handleProjectSelect = (project: Project) => {
     console.log('Selected project:', project)
@@ -38,30 +45,42 @@ export default function DashboardPage() {
     }
   }
 
-  // Calculate stats from real data
-  const activeProjects = getActiveProjects().length
-  const completedProjects = getCompletedProjects().length
-  const averageCompletion = getAverageCompletion()
+  // Calculate stats from real data (only after hydration)
+  const activeProjects = isHydrated ? getActiveProjects().length : 0
+  const completedProjects = isHydrated ? getCompletedProjects().length : 0
+  const averageCompletion = isHydrated ? getAverageCompletion() : 0
+
+  // Show loading state during hydration
+  if (!isHydrated) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading dashboard...</p>
+          </div>
+        </div>
+      </DashboardLayout>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Dashboard
-          projects={projects}
-          activeProjects={activeProjects}
-          completedProjects={completedProjects}
-          averageCompletion={averageCompletion}
-          onProjectSelect={handleProjectSelect}
-          onProjectCreate={handleProjectCreate}
-          onProjectContinue={handleProjectContinue}
-          onProjectDelete={handleProjectDelete}
-        />
+    <DashboardLayout>
+      <Dashboard
+        projects={projects}
+        activeProjects={activeProjects}
+        completedProjects={completedProjects}
+        averageCompletion={averageCompletion}
+        onProjectSelect={handleProjectSelect}
+        onProjectCreate={handleProjectCreate}
+        onProjectContinue={handleProjectContinue}
+        onProjectDelete={handleProjectDelete}
+      />
 
-        <CreateProjectDialog
-          isOpen={showCreateDialog}
-          onClose={() => setShowCreateDialog(false)}
-        />
-      </div>
-    </div>
+      <CreateProjectDialog
+        isOpen={showCreateDialog}
+        onClose={() => setShowCreateDialog(false)}
+      />
+    </DashboardLayout>
   )
 }

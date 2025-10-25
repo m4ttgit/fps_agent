@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -241,15 +242,17 @@ export function Dashboard({
                 </div>
               </Button>
 
-              <Button variant="outline" className="w-full justify-start">
-                <div className="flex items-center space-x-3">
-                  <Bot className="w-4 h-4" />
-                  <div className="text-left">
-                    <p className="font-medium">AI Assistant</p>
-                    <p className="text-sm text-gray-600">Get help and guidance</p>
+              <Link href="/dashboard/ai-config">
+                <Button variant="outline" className="w-full justify-start">
+                  <div className="flex items-center space-x-3">
+                    <Bot className="w-4 h-4" />
+                    <div className="text-left">
+                      <p className="font-medium">AI Configuration</p>
+                      <p className="text-sm text-gray-600">Manage models and API keys</p>
+                    </div>
                   </div>
-                </div>
-              </Button>
+                </Button>
+              </Link>
 
               <Button variant="outline" className="w-full justify-start">
                 <div className="flex items-center space-x-3">

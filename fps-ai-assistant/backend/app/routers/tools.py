@@ -7,7 +7,7 @@ from ..services.tool_service import ToolService
 
 tool_service = ToolService()
 
-router = APIRouter(prefix="/tools", tags=["tools"])
+router = APIRouter(tags=["tools"])
 
 @router.get("/", response_model=List[tool_schemas.AITool])
 async def list_tools(db: AsyncSession = Depends(get_db)):
